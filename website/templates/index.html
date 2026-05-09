@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InLegacy Research Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="min-h-screen bg-[#060606] text-white">
+        <main class="mx-auto max-w-6xl px-6 py-8 lg:px-8">
+            <header class="flex flex-col gap-6 rounded-[2rem] border border-[#FF3B3F]/20 bg-[#0B0B0B]/95 p-8 shadow-[0_30px_80px_rgba(255,59,63,0.18)] sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.35em] text-[#FF3B3F]">InLegacy</p>
+                    <h1 class="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">GenAI Research Portal</h1>
+                    <p class="mt-4 max-w-2xl text-sm leading-7 text-slate-300">Enter your niche and get a GenAI-powered list of real companies, roles, and live application links.</p>
+                </div>
+                <button id="themeToggle" class="btn-secondary inline-flex rounded-full px-5 py-3 text-sm font-semibold">Light Mode</button>
+            </header>
+
+            <section class="mt-10 grid gap-5 lg:grid-cols-[1.8fr_1fr]">
+                <div class="rounded-[1.8rem] border border-white/10 bg-[#131313] p-7 shadow-[0_24px_80px_rgba(0,0,0,0.25)]">
+                    <h2 class="text-xl font-semibold text-white">Search by niche</h2>
+                    <p class="mt-2 text-sm text-slate-400">Example: fintech, healthtech, edtech, AI startups.</p>
+                    <form method="get" action="{{ url_for('main.home') }}" class="mt-6 flex flex-col gap-3 sm:flex-row">
+                        <input id="searchInput" name="niche" type="search" value="{{ niche }}" placeholder="Enter your niche" class="min-w-0 flex-1 rounded-full border border-white/15 bg-[#090909] px-5 py-3 text-sm text-white outline-none placeholder:text-slate-500" />
+                        <button type="submit" class="btn-primary rounded-full px-6 py-3 text-sm font-semibold">Research</button>
+                    </form>
+                </div>
+                <div class="rounded-[1.8rem] border border-white/10 bg-[#131313] p-7 shadow-[0_24px_80px_rgba(0,0,0,0.25)]">
+                    <h2 class="text-xl font-semibold text-white">Export PDF</h2>
+                    <p class="mt-2 text-sm text-slate-400">Download the GenAI research output as a professional report.</p>
+                    <a href="{{ url_for('main.download_pdf', niche=niche) }}" class="btn-primary mt-6 inline-flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-semibold">Download Research PDF</a>
+                    {% if niche and not listings %}
+                    <p class="mt-4 text-sm text-slate-400">Searching for "{{ niche }}" now. Please wait and refresh if needed.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            {% if niche %}
+            <section class="mt-8 rounded-[1.8rem] border border-white/10 bg-[#0E0E0E] p-7 shadow-[0_24px_80px_rgba(0,0,0,0.20)]">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm uppercase tracking-[0.35em] text-[#FF3B3F]">Niche search</p>
+                        <h2 class="mt-3 text-2xl font-semibold text-white">Results for “{{ niche }}”</h2>
+                    </div>
+                    <p class="text-sm text-slate-400">Found {{ listings|length }} listings</p>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if listings %}
+            <section class="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {% for item in listings %}
+                <article class="listing-card rounded-[1.8rem] border border-white/10 bg-[#121212] p-6 shadow-[0_20px_40px_rgba(0,0,0,0.20)] transition hover:border-[#FF3B3F]" data-title="{{ item.title | lower }}" data-company="{{ item.company | lower }}" data-role="{{ item.role | lower }}" data-type="{{ item.type | lower }}" data-mode="{{ item.mode_of_attempt | lower }}" data-deadline="{{ item.deadline | lower }}">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-xs uppercase tracking-[0.35em] text-[#FF3B3F]">{{ item.type }}</p>
+                            <h3 class="mt-3 text-xl font-semibold text-white">{{ item.title }}</h3>
+                            <p class="mt-2 text-sm text-slate-400">{{ item.company }} · {{ item.role }}</p>
+                        </div>
+                        <span class="rounded-full border border-[#FF3B3F] px-3 py-1 text-xs uppercase tracking-[0.25em] text-[#FF3B3F]">{{ item.company_rating }}</span>
+                    </div>
+                    <p class="mt-5 text-sm leading-7 text-slate-300">{{ item.description }}</p>
+                    <div class="mt-6 grid gap-3 text-sm text-slate-300 sm:grid-cols-2">
+                        <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                            <p class="text-[0.65rem] uppercase tracking-[0.35em] text-slate-500">Salary</p>
+                            <p class="mt-2 font-semibold text-white">{{ item.salary }}</p>
+                        </div>
+                        <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                            <p class="text-[0.65rem] uppercase tracking-[0.35em] text-slate-500">Mode</p>
+                            <p class="mt-2 font-semibold text-white">{{ item.mode_of_attempt }}</p>
+                        </div>
+                        <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                            <p class="text-[0.65rem] uppercase tracking-[0.35em] text-slate-500">Registered</p>
+                            <p class="mt-2 font-semibold text-white">{{ item.registration_date }}</p>
+                        </div>
+                        <div class="rounded-3xl border border-white/10 bg-white/5 p-4">
+                            <p class="text-[0.65rem] uppercase tracking-[0.35em] text-slate-500">Deadline</p>
+                            <p class="mt-2 font-semibold text-white">{{ item.deadline }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between gap-3">
+                        <a href="{{ item.apply_link }}" target="_blank" class="btn-secondary inline-flex rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em]">Apply</a>
+                        <span class="text-xs text-slate-500">Live link</span>
+                    </div>
+                </article>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {% if not niche %}
+            <section class="mt-10 rounded-[1.8rem] border border-white/10 bg-[#131313] p-8 text-center text-slate-400">
+                <p class="text-sm">Enter a niche above to generate the latest GenAI research-backed opportunities.</p>
+            </section>
+            {% endif %}
+
+            {% if niche and discovered_sites %}
+            <section class="mt-10 rounded-[1.8rem] border border-white/10 bg-[#0B0B0B] p-6">
+                <h2 class="text-lg font-semibold text-white">Verified domains</h2>
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {% for site in discovered_sites %}
+                    <a href="{{ site.url }}" target="_blank" class="rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-white transition hover:border-[#FF3B3F]">
+                        <p class="font-semibold">{{ site.domain }}</p>
+                        <p class="mt-2 text-xs text-slate-400">{{ site.url }}</p>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
